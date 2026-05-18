@@ -1,5 +1,50 @@
 /**
- * @fileoverview Scene data for the Label phase.
+ * @fileoverview Scene data for the Label phase. Defines the three drag-and-drop
+ * scenes (Motherboard, Peripherals, Storage). Each scene declares which SVG
+ * component to render, the hotspot positions expressed in SVG viewBox
+ * coordinates, and the full pool of labels (correct + distractors) from which
+ * the student must choose.
+ * @module scenes
+ * @author Simon Rundell
+ * @license CC-BY-NC-SA-4.0
+ */
+
+/**
+ * @typedef {Object} Label
+ * A draggable label chip shown in the label bank.
+ * @property {string} id   - Unique identifier (e.g. 'lbl-cpu'). Must match
+ *                           the correctLabelId of exactly one hotspot in the
+ *                           same scene.
+ * @property {string} text - Human-readable text rendered on the chip
+ *                           (e.g. 'CPU (Processor)').
+ */
+
+/**
+ * @typedef {Object} Hotspot
+ * A drop-target zone overlaid on the SVG diagram.
+ * @property {string} id             - Unique identifier (e.g. 'hs-cpu').
+ * @property {string} correctLabelId - The id of the Label that must be placed
+ *                                     here for the answer to be marked correct.
+ * @property {number} cx             - Horizontal centre in SVG viewBox units.
+ * @property {number} cy             - Vertical centre in SVG viewBox units.
+ * @property {string} hint           - Short tooltip text describing the component
+ *                                     (shown on hover and used in Results feedback).
+ */
+
+/**
+ * @typedef {Object} Scene
+ * A single labelling scene comprising an SVG diagram, hotspots, and labels.
+ * @property {string}   id            - Unique kebab-case identifier (e.g. 'motherboard').
+ * @property {string}   title         - Tab label and Results section heading.
+ * @property {string}   description   - Instruction sentence shown above the scene view.
+ * @property {string}   svgComponent  - Name of the SVG React component to render
+ *                                      (must be a key of the svgMap in SceneView).
+ * @property {number}   viewBoxWidth  - Width of the SVG viewBox; used by SceneView to
+ *                                      convert hotspot cx/cy values to percentage positions.
+ * @property {number}   viewBoxHeight - Height of the SVG viewBox; same purpose as above.
+ * @property {Hotspot[]} hotspots     - Array of drop-target definitions.
+ * @property {Label[]}  labels        - Full pool of labels for this scene, including
+ *                                      distractors that have no matching hotspot.
  */
 
 /** @type {Scene[]} */
@@ -12,15 +57,16 @@ export const scenes = [
     viewBoxWidth: 900,
     viewBoxHeight: 580,
     hotspots: [
-      { id: 'hs-mobo',   correctLabelId: 'lbl-mobo',   cx: 460, cy: 540, hint: 'The main circuit board everything connects to' },
+      // cx/cy target the visual centre of each drawn component (viewBox 900×580)
+      { id: 'hs-mobo',   correctLabelId: 'lbl-mobo',   cx: 720, cy: 480, hint: 'The main circuit board everything connects to' },
       { id: 'hs-cpu',    correctLabelId: 'lbl-cpu',    cx: 210, cy: 230, hint: 'The main processor — fetch, decode, execute' },
-      { id: 'hs-cooler', correctLabelId: 'lbl-cooler', cx: 210, cy: 100, hint: 'Keeps the processor from overheating' },
-      { id: 'hs-ram',    correctLabelId: 'lbl-ram',    cx: 390, cy: 200, hint: 'Volatile working memory for the OS and apps' },
-      { id: 'hs-gpu',    correctLabelId: 'lbl-gpu',    cx: 310, cy: 420, hint: 'Parallel processor for graphics — slots into PCIe x16' },
-      { id: 'hs-nvme',   correctLabelId: 'lbl-nvme',   cx: 590, cy: 300, hint: 'Ultra-fast storage — connects via PCIe, not SATA' },
+      { id: 'hs-cooler', correctLabelId: 'lbl-cooler', cx: 210, cy: 110, hint: 'Keeps the processor from overheating' },
+      { id: 'hs-ram',    correctLabelId: 'lbl-ram',    cx: 375, cy: 195, hint: 'Volatile working memory for the OS and apps' },
+      { id: 'hs-gpu',    correctLabelId: 'lbl-gpu',    cx: 305, cy: 337, hint: 'Parallel processor for graphics — slots into PCIe x16' },
+      { id: 'hs-nvme',   correctLabelId: 'lbl-nvme',   cx: 580, cy: 267, hint: 'Ultra-fast storage — connects via PCIe, not SATA' },
       { id: 'hs-cmos',   correctLabelId: 'lbl-cmos',   cx: 680, cy: 185, hint: 'Small coin cell — keeps BIOS settings alive' },
-      { id: 'hs-psu',    correctLabelId: 'lbl-psu',    cx: 770, cy: 145, hint: '24-pin connector — delivers power from the PSU' },
-      { id: 'hs-nic',    correctLabelId: 'lbl-nic',    cx: 310, cy: 475, hint: 'Network interface — slots into a shorter PCIe slot' },
+      { id: 'hs-psu',    correctLabelId: 'lbl-psu',    cx: 762, cy: 135, hint: '24-pin connector — delivers power from the PSU' },
+      { id: 'hs-nic',    correctLabelId: 'lbl-nic',    cx: 200, cy: 431, hint: 'Network interface — slots into a shorter PCIe slot' },
     ],
     labels: [
       { id: 'lbl-mobo',   text: 'Motherboard' },
@@ -44,13 +90,14 @@ export const scenes = [
     viewBoxWidth: 900,
     viewBoxHeight: 520,
     hotspots: [
-      { id: 'hs-vdu',      correctLabelId: 'lbl-vdu',      cx: 460, cy: 125, hint: 'Visual Display Unit — an output device' },
-      { id: 'hs-keyboard', correctLabelId: 'lbl-keyboard', cx: 420, cy: 435, hint: 'The most common input device' },
-      { id: 'hs-mouse',    correctLabelId: 'lbl-mouse',    cx: 670, cy: 430, hint: 'Translates movement into cursor coordinates' },
-      { id: 'hs-speakers', correctLabelId: 'lbl-speakers', cx: 135, cy: 290, hint: 'Audio output — converts digital to sound waves' },
-      { id: 'hs-barcode',  correctLabelId: 'lbl-barcode',  cx: 115, cy: 430, hint: 'Reads reflected laser from printed patterns' },
-      { id: 'hs-usb',      correctLabelId: 'lbl-usb',      cx: 60,  cy: 235, hint: 'Universal Serial Bus port on the PC case' },
-      { id: 'hs-eth',      correctLabelId: 'lbl-eth',      cx: 60,  cy: 275, hint: 'RJ-45 port — wired network connection' },
+      // cx/cy target the visual centre of each drawn component (viewBox 900×520)
+      { id: 'hs-vdu',      correctLabelId: 'lbl-vdu',      cx: 450, cy: 130, hint: 'Visual Display Unit — an output device' },
+      { id: 'hs-keyboard', correctLabelId: 'lbl-keyboard', cx: 420, cy: 404, hint: 'The most common input device' },
+      { id: 'hs-mouse',    correctLabelId: 'lbl-mouse',    cx: 670, cy: 408, hint: 'Translates movement into cursor coordinates' },
+      { id: 'hs-speakers', correctLabelId: 'lbl-speakers', cx: 107, cy: 268, hint: 'Audio output — converts digital to sound waves' },
+      { id: 'hs-barcode',  correctLabelId: 'lbl-barcode',  cx: 93,  cy: 407, hint: 'Reads reflected laser from printed patterns' },
+      { id: 'hs-usb',      correctLabelId: 'lbl-usb',      cx: 112, cy: 204, hint: 'Universal Serial Bus port on the PC case' },
+      { id: 'hs-eth',      correctLabelId: 'lbl-eth',      cx: 113, cy: 276, hint: 'RJ-45 port — wired network connection' },
     ],
     labels: [
       { id: 'lbl-vdu',      text: 'VDU (Monitor)' },
@@ -72,10 +119,11 @@ export const scenes = [
     viewBoxWidth: 900,
     viewBoxHeight: 420,
     hotspots: [
-      { id: 'hs-hdd',     correctLabelId: 'lbl-hdd',     cx: 130, cy: 210, hint: 'Spinning platters, read/write head, magnetic storage' },
-      { id: 'hs-ssd',     correctLabelId: 'lbl-ssd',     cx: 350, cy: 210, hint: 'NAND flash, no moving parts, SATA interface' },
-      { id: 'hs-nvme2',   correctLabelId: 'lbl-nvme2',   cx: 560, cy: 210, hint: 'M.2 form factor, PCIe interface, very fast' },
-      { id: 'hs-optical', correctLabelId: 'lbl-optical', cx: 770, cy: 210, hint: 'Laser reads pits and lands on a spinning disc' },
+      // cx/cy target the visual centre of each drawn device (viewBox 900×420)
+      { id: 'hs-hdd',     correctLabelId: 'lbl-hdd',     cx: 130, cy: 152, hint: 'Spinning platters, read/write head, magnetic storage' },
+      { id: 'hs-ssd',     correctLabelId: 'lbl-ssd',     cx: 350, cy: 158, hint: 'NAND flash, no moving parts, SATA interface' },
+      { id: 'hs-nvme2',   correctLabelId: 'lbl-nvme2',   cx: 560, cy: 169, hint: 'M.2 form factor, PCIe interface, very fast' },
+      { id: 'hs-optical', correctLabelId: 'lbl-optical', cx: 775, cy: 130, hint: 'Laser reads pits and lands on a spinning disc' },
     ],
     labels: [
       { id: 'lbl-hdd',     text: 'HDD (Magnetic)' },

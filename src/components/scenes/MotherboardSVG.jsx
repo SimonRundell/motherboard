@@ -1,7 +1,32 @@
 /**
+ * @fileoverview MotherboardSVG — hand-authored SVG schematic of an ATX
+ * motherboard interior for the "Inside the PC" label scene. The diagram is
+ * purely decorative/educational; all interactivity (hotspot markers) is
+ * overlaid by SceneView. The viewBox is 900×580 and all hotspot cx/cy
+ * coordinates in scenes.js are expressed in those units.
+ * @module MotherboardSVG
+ * @author Simon Rundell
+ * @license CC-BY-NC-SA-4.0
+ */
+
+/**
  * @component MotherboardSVG
- * @description Schematic ATX motherboard diagram. Purely presentational.
- * viewBox: 0 0 900 580
+ * @description Purely presentational SVG schematic of an ATX motherboard.
+ * Renders a PCB background with a grid pattern, I/O shield port cut-outs,
+ * CPU socket, CPU air-cooler fan, four DIMM RAM slots, a GPU card in the
+ * PCIe x16 slot, a NIC card in a PCIe x1 slot, an M.2 NVMe stick, a CMOS
+ * coin-cell battery, a 24-pin PSU connector, and a chipset IC. Copper trace
+ * paths are drawn between key components for visual realism.
+ *
+ * The component accepts no props — it renders a fixed static diagram that
+ * scales with its container via `width="100%" height="100%"` and
+ * `preserveAspectRatio="xMidYMid meet"`.
+ *
+ * @returns {JSX.Element} An `<svg>` element with viewBox "0 0 900 580".
+ *
+ * @example
+ * // Rendered by SceneView when scene.svgComponent === 'MotherboardSVG':
+ * <MotherboardSVG />
  */
 export default function MotherboardSVG() {
   return (
@@ -47,7 +72,6 @@ export default function MotherboardSVG() {
       {/* CPU Socket */}
       <rect x="140" y="160" width="140" height="140" fill="#2a3a4a" stroke="#4a5a6a" strokeWidth="2" rx="3"/>
       <rect x="155" y="175" width="110" height="110" fill="url(#pin-dots)" stroke="#333" strokeWidth="1"/>
-      <text x="210" y="320" fill="#8895a7" fontSize="11" fontFamily="Trebuchet MS" textAnchor="middle">CPU Socket</text>
       <polygon points="140,160 155,160 140,175" fill="#4a5a6a"/>
 
       {/* Air Cooler (above CPU) */}
@@ -79,7 +103,6 @@ export default function MotherboardSVG() {
       <line x1="210" y1="168" x2="210" y2="160" stroke="#b87333" strokeWidth="3"/>
       <line x1="200" y1="168" x2="200" y2="160" stroke="#b87333" strokeWidth="2"/>
       <line x1="220" y1="168" x2="220" y2="160" stroke="#b87333" strokeWidth="2"/>
-      <text x="210" y="148" fill="#8895a7" fontSize="10" fontFamily="Trebuchet MS" textAnchor="middle">Air Cooler</text>
 
       {/* RAM Slots (4 DIMM slots) */}
       {[0,1,2,3].map(i => (
@@ -92,7 +115,6 @@ export default function MotherboardSVG() {
           {i < 2 && <rect x={320 + i*32 + 4} y="200" width="14" height="20" fill="#2a3a4a" rx="1"/>}
         </g>
       ))}
-      <text x="390" y="115" fill="#8895a7" fontSize="11" fontFamily="Trebuchet MS" textAnchor="middle">DIMM Slots</text>
 
       {/* Copper traces */}
       <path d="M 280 230 Q 300 230 320 210" fill="none" stroke="#b87333" strokeWidth="1.5" opacity="0.7"/>
@@ -113,14 +135,12 @@ export default function MotherboardSVG() {
       <circle cx="220" cy="338" r="10" fill="#2a2a3a"/>
       <circle cx="350" cy="338" r="28" fill="#3a3a4a" stroke="#4a4a5a" strokeWidth="1"/>
       <circle cx="350" cy="338" r="9" fill="#2a2a3a"/>
-      <text x="145" y="288" fill="#8895a7" fontSize="10" fontFamily="Trebuchet MS">GPU (PCIe x16)</text>
 
       {/* PCIe x1 Slot (NIC) */}
       <rect x="140" y="450" width="130" height="18" fill="#2a3a4a" stroke="#5a6a7a" strokeWidth="1.5" rx="1"/>
       <rect x="140" y="410" width="120" height="42" fill="#2a3a4a" stroke="#5a6a7a" strokeWidth="1.5" rx="2"/>
       <rect x="140" y="415" width="8" height="32" fill="#3a4a5a" rx="1"/>
       <rect x="133" y="422" width="10" height="8" fill="#1a2a3a" rx="1"/>
-      <text x="145" y="408" fill="#8895a7" fontSize="10" fontFamily="Trebuchet MS">PCIe x1</text>
 
       {/* M.2 NVMe Slot */}
       <rect x="540" y="280" width="100" height="18" fill="#2a3a4a" stroke="#5a6a7a" strokeWidth="1.5" rx="1"/>
@@ -129,7 +149,6 @@ export default function MotherboardSVG() {
       <rect x="555" y="260" width="20" height="14" fill="#2a3a4a" rx="1"/>
       <rect x="575" y="259" width="15" height="10" fill="#2a3a4a" rx="1"/>
       <circle cx="545" cy="267" r="4" fill="#141e2b" stroke="#5a6a7a" strokeWidth="1"/>
-      <text x="560" y="248" fill="#8895a7" fontSize="11" fontFamily="Trebuchet MS" textAnchor="middle">M.2 Slot</text>
 
       {/* CMOS Battery */}
       <circle cx="680" cy="185" r="22" fill="#c0a020" stroke="#a08010" strokeWidth="2"/>
@@ -154,14 +173,12 @@ export default function MotherboardSVG() {
         ))
       )}
       <rect x="793" y="120" width="8" height="25" fill="#4a5a6a" rx="2"/>
-      <text x="762" y="205" fill="#8895a7" fontSize="11" fontFamily="Trebuchet MS" textAnchor="middle">24-pin ATX</text>
 
       {/* Chipset */}
       <rect x="500" y="380" width="60" height="60" fill="#2a3a4a" stroke="#5a6a7a" strokeWidth="1.5" rx="2"/>
       <text x="530" y="405" fill="#8895a7" fontSize="9" fontFamily="Trebuchet MS" textAnchor="middle">Chip</text>
       <text x="530" y="418" fill="#8895a7" fontSize="9" fontFamily="Trebuchet MS" textAnchor="middle">set</text>
 
-      <text x="460" y="555" fill="#8895a7" fontSize="11" fontFamily="Trebuchet MS" textAnchor="middle">ATX Motherboard</text>
     </svg>
   );
 }

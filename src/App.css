@@ -1,5 +1,15 @@
+/**
+ * @fileoverview Global stylesheet for hardware-labeller.
+ * Uses CSS custom properties (variables) for theming (dark mode default, light mode via .app.light).
+ * All component styles use BEM-style class names.
+ * No inline styles anywhere in the app — all appearance is controlled here.
+ *
+ * @author Simon Rundell
+ * @license CC-BY-NC-SA-4.0
+ */
+
 /* ============================================================
-   CSS Variables
+   CSS Variables — Dark mode (default)
    ============================================================ */
 :root {
   --bg-primary: #0f1923;
@@ -16,6 +26,32 @@
   --hotspot-filled: #00d4ff;
   --label-bg: #1f3048;
   --label-border: #00d4ff;
+  --theme-toggle-bg: #1a2639;
+  --theme-toggle-border: #2a3a4f;
+  --theme-toggle-icon: '☀️';
+}
+
+/* ============================================================
+   CSS Variables — Light mode
+   ============================================================ */
+.app.light {
+  --bg-primary: #f0f4f8;
+  --bg-card: #ffffff;
+  --bg-scene: #e8edf3;
+  --accent: #0077aa;
+  --accent-green: #1a7a3a;
+  --accent-red: #cc2200;
+  --accent-amber: #b06000;
+  --text-primary: #1a2333;
+  --text-secondary: #4a5a6e;
+  --border: #c8d4e0;
+  --hotspot-empty: #c8d4e0;
+  --hotspot-filled: #0077aa;
+  --label-bg: #ddeeff;
+  --label-border: #0077aa;
+  --theme-toggle-bg: #ffffff;
+  --theme-toggle-border: #c8d4e0;
+  --theme-toggle-icon: '🌙';
 }
 
 /* ============================================================
@@ -42,6 +78,7 @@ body {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
+  transition: background 0.3s, color 0.3s;
 }
 
 /* ============================================================
@@ -96,6 +133,35 @@ body {
 
 .app-header__phase-indicator .sep {
   color: var(--border);
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  background: var(--theme-toggle-bg);
+  border: 1px solid var(--theme-toggle-border);
+  border-radius: 20px;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  font-family: 'Trebuchet MS', Tahoma, sans-serif;
+  font-size: 0.8rem;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.theme-toggle__icon {
+  font-size: 1rem;
+  line-height: 1;
 }
 
 /* ============================================================
@@ -215,14 +281,14 @@ body {
 }
 
 .slide-card__title {
-  font-size: 1.4rem;
+  font-size: 1.65rem;
   font-weight: 700;
   color: var(--text-primary);
   flex: 1;
 }
 
 .slide-card__category {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   color: var(--accent);
   background: rgba(0, 212, 255, 0.1);
   border: 1px solid rgba(0, 212, 255, 0.3);
@@ -234,7 +300,7 @@ body {
 }
 
 .slide-card__summary {
-  font-size: 1rem;
+  font-size: 1.15rem;
   color: var(--text-primary);
   line-height: 1.6;
   border-left: 3px solid var(--accent);
@@ -249,7 +315,7 @@ body {
 }
 
 .slide-card__facts li {
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   color: var(--text-secondary);
   padding-left: 1.1rem;
   position: relative;
@@ -285,6 +351,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  width: 100%;
   padding: 0.65rem 0.9rem;
   cursor: pointer;
   background: rgba(255,255,255,0.02);
@@ -302,7 +369,7 @@ body {
 
 .slide-card__sub-label {
   flex: 1;
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -321,21 +388,23 @@ body {
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.3s ease, padding 0.3s;
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--text-secondary);
   line-height: 1.6;
   padding: 0 0.9rem;
 }
 
 .slide-card__sub-item--open .slide-card__sub-detail {
-  max-height: 300px;
+  max-height: 400px;
+  height: 145px;   /* fixed height so all panels are the same size */
+  overflow-y: auto;
   padding: 0.5rem 0.9rem 0.75rem;
 }
 
 .slide-card__hook {
   font-style: italic;
   color: var(--text-secondary);
-  font-size: 0.875rem;
+  font-size: 1rem;
   padding: 0.6rem 0.9rem;
   background: rgba(255, 171, 64, 0.07);
   border-left: 3px solid var(--accent-amber);
@@ -446,6 +515,12 @@ body {
 .scene-view__svg-wrap {
   width: 100%;
   height: 100%;
+  transition: filter 0.3s;
+}
+
+/* In light mode, invert the dark SVG schematics to keep them readable */
+.app.light .scene-view__svg-wrap {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) saturate(1.2);
 }
 
 /* ============================================================
@@ -531,7 +606,7 @@ body {
   left: 50%;
   transform: translateX(-50%);
   background: #0a1525;
-  color: var(--text-primary);
+  color: #e8eaf0;
   font-size: 0.75rem;
   padding: 0.4rem 0.65rem;
   border-radius: 6px;

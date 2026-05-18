@@ -1,7 +1,31 @@
 /**
+ * @fileoverview PeripheralsSVG — hand-authored SVG schematic of a desktop
+ * peripherals setup for the "External Peripherals" label scene. The diagram is
+ * purely decorative/educational; interactivity is overlaid by SceneView.
+ * The viewBox is 900×520 and all hotspot cx/cy coordinates in scenes.js are
+ * expressed in those units.
+ * @module PeripheralsSVG
+ * @author Simon Rundell
+ * @license CC-BY-NC-SA-4.0
+ */
+
+/**
  * @component PeripheralsSVG
- * @description External peripherals desk setup schematic.
- * viewBox: 0 0 900 520
+ * @description Purely presentational SVG schematic of a desktop peripherals
+ * setup viewed from the front. Includes: a PC tower case with front USB ports
+ * and rear I/O ports (USB and Ethernet), a widescreen monitor (VDU) with a
+ * gradient screen, a full-size keyboard, a mouse, a left/right stereo speaker
+ * pair, and a handheld barcode scanner with a red laser line. A desk surface
+ * and connecting cables are drawn for context.
+ *
+ * The component accepts no props. It scales with its container via
+ * `width="100%" height="100%"` and `preserveAspectRatio="xMidYMid meet"`.
+ *
+ * @returns {JSX.Element} An `<svg>` element with viewBox "0 0 900 520".
+ *
+ * @example
+ * // Rendered by SceneView when scene.svgComponent === 'PeripheralsSVG':
+ * <PeripheralsSVG />
  */
 export default function PeripheralsSVG() {
   return (
@@ -30,13 +54,11 @@ export default function PeripheralsSVG() {
       ))}
       {/* Drive bay cover */}
       <rect x="35" y="230" width="36" height="25" fill="#232f3e" stroke="#3a4a5a" strokeWidth="1" rx="1"/>
-      {/* Back I/O ports (right side of tower) */}
-      <rect x="105" y="215" width="14" height="10" fill="#00d4ff44" stroke="#00d4ff" strokeWidth="1" rx="1"/>
-      <text x="121" y="223" fill="#8895a7" fontSize="8" fontFamily="Trebuchet MS">USB</text>
-      <rect x="105" y="232" width="16" height="11" fill="#5a5a8a44" stroke="#6a6a9a" strokeWidth="1" rx="1"/>
-      <text x="123" y="241" fill="#8895a7" fontSize="8" fontFamily="Trebuchet MS">ETH</text>
-      <rect x="105" y="250" width="14" height="8" fill="#3a4a5a" rx="1"/>
-      <rect x="105" y="264" width="14" height="8" fill="#3a4a5a" rx="1"/>
+      {/* Back I/O ports (right side of tower) — spread vertically for clear hotspot separation */}
+      <rect x="105" y="198" width="14" height="12" fill="#00d4ff44" stroke="#00d4ff" strokeWidth="1" rx="1"/>
+      <rect x="105" y="270" width="16" height="13" fill="#5a5a8a44" stroke="#6a6a9a" strokeWidth="1" rx="1"/>
+      <rect x="105" y="300" width="14" height="8" fill="#3a4a5a" rx="1"/>
+      <rect x="105" y="315" width="14" height="8" fill="#3a4a5a" rx="1"/>
 
       {/* Cable from tower to monitor */}
       <path d="M 105 200 Q 200 180 300 170" fill="none" stroke="#5a6a7a" strokeWidth="2" strokeDasharray="4,2"/>
@@ -63,7 +85,6 @@ export default function PeripheralsSVG() {
       <rect x="442" y="230" width="16" height="60" fill="#2a3a4a"/>
       {/* Stand base */}
       <rect x="410" y="290" width="80" height="12" fill="#2a3a4a" rx="4"/>
-      <text x="450" y="250" fill="#8895a7" fontSize="10" fontFamily="Trebuchet MS" textAnchor="middle">VDU</text>
 
       {/* ---- KEYBOARD ---- */}
       <rect x="240" y="368" width="360" height="72" fill="#2a3a4a" stroke="#4a5a6a" strokeWidth="1.5" rx="5"/>

@@ -1,28 +1,67 @@
+/**
+ * @fileoverview HotspotMarker component — a circular drop-target zone rendered
+ * absolutely over the SVG diagram. Handles all HTML5 drag-and-drop event logic
+ * for its own surface, and allows placed labels to be dragged back off.
+ * @module HotspotMarker
+ * @author Simon Rundell
+ * @license CC-BY-NC-SA-4.0
+ */
+
 import { useState } from 'react';
 
 /**
  * @component HotspotMarker
- * @description A drop target circle rendered over the SVG scene.
- * Empty state shows "?"; filled state shows the label text and remove button.
- * Filled labels can be dragged back off.
- * @param {Object} props
- * @param {Object} props.hotspot - { id, cx, cy, hint, correctLabelId }
- * @param {Object|null} props.placedLabel - Label object or null
- * @param {Object} props.style - Inline positioning style (top, left as %)
- * @param {function(string): void} props.onDrop - Called with labelId when dropped
- * @param {function(): void} props.onRemove - Called when the placed label is removed
+ * @description Renders a single hotspot circle at the percentage position
+ * supplied by SceneView. When empty the circle shows a "?" placeholder and
+ * accepts drops from DraggableLabel chips. When filled it shows the placed
+ * label text (which is itself draggable back off), and a small remove button.
+ *
+ * The `data-hint` attribute is used by a pure-CSS tooltip (defined in App.css)
+ * that appears on hover — no JS required for the tooltip itself.
+ *
+ * @param {Object}          props
+ * @param {import('../../data/scenes').Hotspot} props.hotspot     - Hotspot definition.
+ * @param {import('../../data/scenes').Label|null} props.placedLabel - Currently placed
+ *   label object, or null if empty.
+ * @param {Object}          props.style      - CSS position object (`{ top, left }`) as
+ *   percentage strings, computed by SceneView from viewBox coordinates.
+ * @param {function(string): void} props.onDrop   - Called with the dragged labelId when
+ *   a label is successfully dropped onto this hotspot.
+ * @param {function(): void}       props.onRemove - Called when the placed label is
+ *   removed (either via the × button or by dragging the label away).
+ * @returns {JSX.Element}
+ *
+ * @example
+ * <HotspotMarker
+ *   hotspot={hotspot}
+ *   placedLabel={null}
+ *   style={{ left: '23%', top: '40%' }}
+ *   onDrop={(labelId) => onPlace(hotspot.id, labelId)}
+ *   onRemove={() => onUnplace(hotspot.id)}
+ * />
  */
 export default function HotspotMarker({ hotspot, placedLabel, style, onDrop, onRemove }) {
   const [isDragOver, setIsDragOver] = useState(false);
 
+  /**
+   * Allow a drag operation to land on this hotspot by calling preventDefault,
+   * and set the visual drag-over state.
+   * @param {DragEvent} e
+   */
   const handleDragOver = (e) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     setIsDragOver(true);
   };
 
+  /** Clear the drag-over visual highlight when the dragged item leaves. */
   const handleDragLeave = () => setIsDragOver(false);
 
+  /**
+   * Handle a label being dropped onto this hotspot. Extract the labelId from
+   * the drag data transfer and forward it to the onDrop callback.
+   * @param {DragEvent} e
+   */
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragOver(false);
@@ -30,11 +69,21 @@ export default function HotspotMarker({ hotspot, placedLabel, style, onDrop, onR
     if (labelId) onDrop(labelId);
   };
 
+  /**
+   * Handle the user starting to drag a label that is already placed on this
+   * hotspot. Sets the label's id into the data transfer so the destination
+   * hotspot (or label bank) can identify it, then immediately calls onRemove
+   * so the label vacates this hotspot and returns to the bank state —
+   * achieving a "move" rather than a "copy".
+   * @param {DragEvent} e
+   */
   const handleLabelDragStart = (e) => {
     e.dataTransfer.setData('labelId', placedLabel.id);
+    // sourceHotspotId is stored for potential future use (e.g. swap behaviour).
     e.dataTransfer.setData('sourceHotspotId', hotspot.id);
     e.dataTransfer.effectAllowed = 'move';
-    // Return label to bank immediately
+    // Optimistically remove from this hotspot before the drop completes so
+    // the label appears back in the bank immediately during the drag gesture.
     onRemove();
   };
 
@@ -52,7 +101,6 @@ export default function HotspotMarker({ hotspot, placedLabel, style, onDrop, onR
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       data-hint={hotspot.hint}
-      title={hotspot.hint}
       aria-label={filled ? `${hotspot.hint}: ${placedLabel.text}` : `Drop zone: ${hotspot.hint}`}
       role="region"
     >
@@ -63,7 +111,6 @@ export default function HotspotMarker({ hotspot, placedLabel, style, onDrop, onR
             draggable
             onDragStart={handleLabelDragStart}
             aria-label={`Drag to move: ${placedLabel.text}`}
-            title={`Drag to move: ${placedLabel.text}`}
           >
             {placedLabel.text}
           </div>
@@ -71,7 +118,6 @@ export default function HotspotMarker({ hotspot, placedLabel, style, onDrop, onR
             className="hotspot-marker__remove-btn"
             onClick={(e) => { e.stopPropagation(); onRemove(); }}
             aria-label={`Remove ${placedLabel.text}`}
-            title="Remove label"
           >
             ✕
           </button>

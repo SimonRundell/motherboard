@@ -1,29 +1,65 @@
+/**
+ * @fileoverview LabelBank component — the scrollable strip at the bottom of the
+ * label phase that holds all unplaced label chips for the current scene. Also
+ * acts as a drop target so that labels dragged back off hotspots land somewhere
+ * visible (though the actual state update happens in HotspotMarker on dragstart,
+ * not here on drop).
+ * @module LabelBank
+ * @author Simon Rundell
+ * @license CC-BY-NC-SA-4.0
+ */
+
 import { useState } from 'react';
 import DraggableLabel from './DraggableLabel';
 
 /**
  * @component LabelBank
- * @description Pool of draggable labels for the current scene.
- * Also acts as a drop target so labels can be returned.
- * @param {Object} props
- * @param {Array} props.labels - Available (unplaced) Label objects
+ * @description Renders the horizontal pool of unplaced DraggableLabel chips.
+ * Receives only the currently available (unplaced) labels — the filtering is
+ * done by LabelPhase, which derives availableLabels by diffing the full label
+ * list against the current scenePlacements values.
+ *
+ * The bank is also a drop target. When a label is dragged back from a hotspot,
+ * HotspotMarker already calls onRemove on dragstart (causing the label to
+ * reappear in the available list before the drop occurs), so the handleDrop
+ * here only needs to accept the event to prevent browser "cancel" animation —
+ * no additional state update is needed.
+ *
+ * @param {Object}   props
+ * @param {import('../../data/scenes').Label[]} props.labels - The subset of
+ *   labels that are not yet placed on any hotspot in the current scene.
+ * @returns {JSX.Element}
+ *
+ * @example
+ * <LabelBank labels={availableLabels} />
  */
 export default function LabelBank({ labels }) {
   const [isDragOver, setIsDragOver] = useState(false);
 
+  /**
+   * Allow drops onto the bank by calling preventDefault, and highlight the
+   * bank strip with the drag-over modifier class.
+   * @param {DragEvent} e
+   */
   const handleDragOver = (e) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     setIsDragOver(true);
   };
 
+  /** Remove the drag-over highlight when the drag leaves the bank area. */
   const handleDragLeave = () => setIsDragOver(false);
 
+  /**
+   * Accept the drop event to prevent the browser's "not allowed" animation.
+   * The label is already returned to the available pool by HotspotMarker's
+   * dragstart handler calling onRemove, so no state change is needed here.
+   * @param {DragEvent} e
+   */
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragOver(false);
-    // Labels are returned by onRemove in HotspotMarker on dragstart,
-    // so no action needed here — just accept the drop.
+    // State update is handled upstream in HotspotMarker.handleLabelDragStart.
   };
 
   return (

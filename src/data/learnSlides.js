@@ -1,9 +1,39 @@
 /**
- * @fileoverview Teaching slide data for the Learn phase.
- * Each slide covers a hardware topic from T-Level LO 7.1.2.
+ * @fileoverview Teaching slide data for the Learn phase. Each slide covers one
+ * hardware topic aligned to T-Level Digital LO 7.1.2. Slides are displayed as
+ * a sequential carousel; subsidiary points render as an accordion inside the
+ * slide card.
+ * @module learnSlides
+ * @author Simon Rundell
+ * @license CC-BY-NC-SA-4.0
  */
 
-/** @type {Array<LearnSlide>} */
+/**
+ * @typedef {Object} SubsidiaryPoint
+ * An expandable accordion item within a slide, used for topics that have
+ * several distinct sub-categories (e.g. the three CPU performance factors).
+ * @property {string} label  - Short heading shown in the collapsed accordion row.
+ * @property {string} icon   - Emoji used as a visual icon in the accordion header.
+ * @property {string} detail - Full explanatory text revealed when the row is expanded.
+ */
+
+/**
+ * @typedef {Object} LearnSlide
+ * A single teaching slide displayed in the Learn phase carousel.
+ * @property {string}                     id                - Unique kebab-case identifier.
+ * @property {string}                     title             - Slide heading displayed at the top of the card.
+ * @property {string}                     icon              - Emoji used as a decorative icon in the card header.
+ * @property {string}                     category          - Topic category badge (e.g. 'Input / Output', 'Processing').
+ * @property {string}                     summary           - One or two sentence overview shown beneath the heading.
+ * @property {string[]}                   facts             - Bullet-point facts shown as a list; may be empty when
+ *                                                           subsidiaryPoints are used instead.
+ * @property {string}                     hook              - Memorable analogy or exam tip displayed at the foot of
+ *                                                           the card with an amber left-border.
+ * @property {SubsidiaryPoint[]|null}     subsidiaryPoints  - Accordion items for slides with sub-topics, or null
+ *                                                           when flat bullet facts are sufficient.
+ */
+
+/** @type {LearnSlide[]} */
 export const learnSlides = [
   {
     id: 'input-devices',

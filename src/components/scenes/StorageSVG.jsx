@@ -1,7 +1,31 @@
 /**
+ * @fileoverview StorageSVG — hand-authored SVG schematic showing four storage
+ * device types side by side for the "Storage Devices" label scene. The diagram
+ * is purely decorative/educational; interactivity is overlaid by SceneView.
+ * The viewBox is 900×420 and all hotspot cx/cy coordinates in scenes.js are
+ * expressed in those units.
+ * @module StorageSVG
+ * @author Simon Rundell
+ * @license CC-BY-NC-SA-4.0
+ */
+
+/**
  * @component StorageSVG
- * @description Four storage device types laid out side by side.
- * viewBox: 0 0 900 420
+ * @description Purely presentational SVG schematic of four storage device types
+ * arranged horizontally from left to right: a 3.5" HDD (with spinning platters
+ * and a read/write arm), a 2.5" SATA SSD (with NAND chips and controller), an
+ * M.2 NVMe stick (slightly rotated for visual distinction), and a DVD-ROM drive
+ * bay (with an optical disc rendered using a radial gradient). Speed annotations
+ * in MB/s are included beneath each device for educational context.
+ *
+ * The component accepts no props. It scales with its container via
+ * `width="100%" height="100%"` and `preserveAspectRatio="xMidYMid meet"`.
+ *
+ * @returns {JSX.Element} An `<svg>` element with viewBox "0 0 900 420".
+ *
+ * @example
+ * // Rendered by SceneView when scene.svgComponent === 'StorageSVG':
+ * <StorageSVG />
  */
 export default function StorageSVG() {
   return (
@@ -43,7 +67,6 @@ export default function StorageSVG() {
       <circle cx="220" cy="215" r="4" fill="#141e2b" stroke="#5a6a7a" strokeWidth="1"/>
       <rect x="195" y="165" width="20" height="8" fill="#c0a020" stroke="#a08010" strokeWidth="1" rx="1"/>
       <rect x="195" y="178" width="25" height="8" fill="#c0a020" stroke="#a08010" strokeWidth="1" rx="1"/>
-      <text x="130" y="250" fill="#8895a7" fontSize="11" fontFamily="Trebuchet MS" textAnchor="middle">HDD — Magnetic Storage</text>
 
       {/* ===== SSD (2.5") ===== */}
       <rect x="255" y="108" width="190" height="100" fill="#3a4a5a" stroke="#5a6a7a" strokeWidth="2" rx="3"/>
@@ -61,7 +84,6 @@ export default function StorageSVG() {
       <rect x="435" y="140" width="16" height="30" fill="#c0a020" stroke="#a08010" strokeWidth="1" rx="1"/>
       <circle cx="265" cy="118" r="3" fill="#141e2b" stroke="#5a6a7a" strokeWidth="1"/>
       <circle cx="435" cy="118" r="3" fill="#141e2b" stroke="#5a6a7a" strokeWidth="1"/>
-      <text x="350" y="232" fill="#8895a7" fontSize="11" fontFamily="Trebuchet MS" textAnchor="middle">SSD — NAND Flash (SATA)</text>
 
       {/* ===== NVMe M.2 Drive ===== */}
       <g transform="rotate(-2, 560, 169)">
@@ -76,7 +98,6 @@ export default function StorageSVG() {
         <rect x="583" y="159" width="30" height="16" fill="#3a4a5a" stroke="#5a6a7a" strokeWidth="0.5" rx="1"/>
         <circle cx="487" cy="169" r="4" fill="#141e2b" stroke="#5a6a7a" strokeWidth="1"/>
       </g>
-      <text x="560" y="220" fill="#8895a7" fontSize="11" fontFamily="Trebuchet MS" textAnchor="middle">NVMe M.2 — PCIe Interface</text>
 
       {/* ===== DVD-ROM Drive ===== */}
       <rect x="660" y="75" width="230" height="110" fill="#3a4a5a" stroke="#5a6a7a" strokeWidth="2" rx="2"/>
@@ -91,7 +112,6 @@ export default function StorageSVG() {
       <circle cx="775" cy="130" r="4" fill="#141e2b"/>
       <ellipse cx="775" cy="130" rx="20" ry="14" fill="none" stroke="#8090a0" strokeWidth="0.5" strokeDasharray="2,2"/>
       <rect x="855" y="110" width="30" height="15" fill="#c0a020" stroke="#a08010" strokeWidth="1" rx="1"/>
-      <text x="775" y="215" fill="#8895a7" fontSize="11" fontFamily="Trebuchet MS" textAnchor="middle">DVD-ROM — Optical Drive</text>
 
       {/* Section labels */}
       <text x="130" y="290" fill="#5a6a7a" fontSize="10" fontFamily="Trebuchet MS" textAnchor="middle">~100-200 MB/s</text>
