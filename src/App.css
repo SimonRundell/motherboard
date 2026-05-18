@@ -489,6 +489,10 @@ body {
   white-space: nowrap;
 }
 
+.app.light .label-phase__submit-btn {
+  color: #ffffff;
+}
+
 .label-phase__submit-btn:hover {
   background: #00b8d9;
 }

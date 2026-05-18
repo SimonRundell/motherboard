@@ -46,6 +46,7 @@ import LabelBank from './LabelBank';
  */
 export default function LabelPhase({ scenes, placements, onPlace, onUnplace, onSubmit }) {
   const [currentSceneIndex, setCurrentSceneIndex] = useState(0);
+  const isLastScene = currentSceneIndex === scenes.length - 1;
   const currentScene = scenes[currentSceneIndex];
   const scenePlacements = placements[currentScene.id] || {};
 
@@ -83,13 +84,15 @@ export default function LabelPhase({ scenes, placements, onPlace, onUnplace, onS
             </button>
           ))}
         </div>
-        <button
-          className="label-phase__submit-btn"
-          onClick={onSubmit}
-          aria-label="Submit all answers and see results"
-        >
-          Submit All →
-        </button>
+        {isLastScene && (
+          <button
+            className="label-phase__submit-btn"
+            onClick={onSubmit}
+            aria-label="Submit all answers and see results"
+          >
+            Submit All →
+          </button>
+        )}
       </div>
 
       <div className="label-phase__scene-description" aria-live="polite">
