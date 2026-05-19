@@ -13,6 +13,7 @@ import { scenes } from './data/scenes';
 import LearnPhase from './components/LearnPhase/LearnPhase';
 import LabelPhase from './components/LabelPhase/LabelPhase';
 import ResultsPhase from './components/ResultsPhase/ResultsPhase';
+import CMFloatAd from './cmFloatAd';
 
 /**
  * @typedef {'learn'|'label'|'results'} Phase
@@ -159,6 +160,7 @@ export default function App() {
           onBackToLearn={handleBackToLearn}
         />
       )}
+      <CMFloatAd color='#686868'  />
     </div>
   );
 }
