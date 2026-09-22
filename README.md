@@ -20,9 +20,11 @@ Students progress through three sequential phases:
 1. **Learn** — A slide carousel covering twelve hardware topics, each with a
    summary, bullet-point facts, an optional accordion of sub-categories, and a
    memorable analogy (the "hook").
-2. **Label** — Three drag-and-drop SVG diagrams (Inside the PC, External
-   Peripherals, Storage Devices) on which students place labels onto hotspot
-   markers. Distractor labels are included in each bank to increase challenge.
+2. **Label** — Three drag-and-drop scenes (Inside the PC, External
+   Peripherals, Storage Devices), each a real photograph with hotspot markers
+   overlaid, on which students place labels. Distractor labels are included in
+   each bank to increase challenge, and the Air Cooler hotspot only appears —
+   stacked on top of the CPU socket — once the CPU has been placed correctly.
 3. **Results** — A scored summary showing total correct / total hotspots with
    a percentage, a performance band message, and a collapsible per-scene
    breakdown with green/red/amber rows for correct, wrong, and unanswered
@@ -38,10 +40,18 @@ entirely in the browser.
 - Twelve teaching slides covering all T-Level Digital LO 7.1.2 hardware topics.
 - Expandable accordion subsidiary points for multi-faceted topics (CPU
   performance factors, RAM vs ROM, storage types, cooling systems, NICs).
-- Three drag-and-drop SVG scenes with a combined 20 hotspots and distractor
-  labels to prevent guessing.
+- Three drag-and-drop scenes built on real photographs (a bare motherboard, a
+  desk with a PC and peripherals, and a flat-lay of storage devices) with a
+  combined 23 hotspots and distractor labels to prevent guessing.
+- A sequenced hotspot mechanic: the Air Cooler drop zone is hidden until the
+  CPU hotspot beneath it holds the correct label, then appears stacked on top
+  of it — modelling "the cooler mounts on top of the CPU".
+- Hotspot positions stay pixel-accurate against the visible photo content at
+  any window size, even though the container's aspect ratio rarely matches
+  the source photo's (see [Diagram & Hotspot Positioning](#diagram--hotspot-positioning)).
 - Dark mode by default, switchable to light mode via a header toggle. Preference
-  is persisted in `localStorage`.
+  is persisted in `localStorage`. Photo-based scenes render true colour in both
+  themes; only the legacy SVG scenes are colour-inverted for light mode.
 - Zero dependencies beyond React 18 — no login, no server, no tracking.
 - Keyboard navigation in the Learn phase (arrow keys advance/retreat slides).
 - Scored results with four performance band messages and colour-coded feedback
@@ -111,6 +121,9 @@ Without this, a hard refresh on any path other than `/` will return a 404.
 ```
 hardware-labeller/
 ├── public/                     # Static assets served as-is
+│   ├── motherboard.png         # Scene 1 photo — bare ASUS B860M-C motherboard
+│   ├── PC_and_Peripherals.png  # Scene 2 photo — desk with PC, monitor, peripherals
+│   └── Storage_Devices.png     # Scene 3 photo — HDD/SSD/NVMe/DVD-ROM flat-lay
 ├── src/
 │   ├── main.jsx                # React entry point — mounts <App> into #root
 │   ├── App.jsx                 # Root component: phase state, placements, theme
@@ -127,7 +140,7 @@ hardware-labeller/
 │   │   │
 │   │   ├── LabelPhase/
 │   │   │   ├── LabelPhase.jsx     # Scene tabs, label bank derivation, submit button
-│   │   │   ├── SceneView.jsx      # SVG wrapper + hotspot overlay
+│   │   │   ├── SceneView.jsx      # Photo/SVG wrapper + letterbox-aware hotspot overlay
 │   │   │   ├── HotspotMarker.jsx  # Drop target circle (empty or filled)
 │   │   │   ├── LabelBank.jsx      # Horizontal strip of unplaced label chips
 │   │   │   └── DraggableLabel.jsx # Individual draggable label chip
@@ -136,9 +149,9 @@ hardware-labeller/
 │   │   │   └── ResultsPhase.jsx   # Scoring, band message, per-scene breakdown
 │   │   │
 │   │   └── scenes/
-│   │       ├── MotherboardSVG.jsx  # SVG: ATX motherboard schematic
-│   │       ├── PeripheralsSVG.jsx  # SVG: desktop peripherals desk setup
-│   │       └── StorageSVG.jsx      # SVG: four storage device types
+│   │       ├── MotherboardSVG.jsx  # Legacy SVG, unused — Scene 1 now uses motherboard.png
+│   │       ├── PeripheralsSVG.jsx  # Legacy SVG, unused — Scene 2 now uses PC_and_Peripherals.png
+│   │       └── StorageSVG.jsx      # Legacy SVG, unused — Scene 3 now uses Storage_Devices.png
 │   │
 ├── index.html                  # Vite HTML template — contains <div id="root">
 ├── vite.config.js              # Vite configuration (base path, React plugin)
@@ -146,6 +159,11 @@ hardware-labeller/
 ├── README.md
 └── LICENSE
 ```
+
+The three `scenes/*SVG.jsx` components are kept for reference and easy reversion, but
+are no longer imported by any scene now that all three use photographs — see
+[Diagram & Hotspot Positioning](#diagram--hotspot-positioning) for how `SceneView`
+still supports both.
 
 ---
 
@@ -200,17 +218,28 @@ Exports `scenes`, an array of three `Scene` objects. Each object has:
 | `id`            | `string`    | Unique kebab-case scene identifier                              |
 | `title`         | `string`    | Tab label and Results section heading                           |
 | `description`   | `string`    | Instruction text shown above the diagram                        |
-| `svgComponent`  | `string`    | Name of the SVG React component (key in SceneView's `svgMap`)   |
-| `viewBoxWidth`  | `number`    | SVG viewBox width — used to convert `cx` to a `%` CSS left value |
-| `viewBoxHeight` | `number`    | SVG viewBox height — used to convert `cy` to a `%` CSS top value |
+| `svgComponent`  | `string?`   | Name of the SVG React component (key in SceneView's `svgMap`). Omitted when `image` is set. |
+| `image`         | `string?`   | Path under `public/` to a photo to render instead of an SVG component. Takes precedence over `svgComponent` when both are present. |
+| `viewBoxWidth`  | `number`    | SVG viewBox width, or the source photo's natural pixel width    |
+| `viewBoxHeight` | `number`    | SVG viewBox height, or the source photo's natural pixel height  |
 | `hotspots`      | `Hotspot[]` | Drop-target definitions                                         |
 | `labels`        | `Label[]`   | Full label pool including distractor labels                     |
+
+All three scenes currently set `image` (none currently sets `svgComponent`), so
+`viewBoxWidth`/`viewBoxHeight` are the source photo's pixel dimensions —
+`517×512` for Scene 1, `1536×1024` for Scenes 2 and 3.
 
 `Hotspot` shape:
 
 ```js
-{ id: string, correctLabelId: string, cx: number, cy: number, hint: string }
+{ id: string, correctLabelId: string, cx: number, cy: number, hint: string, requires?: string }
 ```
+
+`requires` names another hotspot's `id` in the same scene. When set, this hotspot is
+withheld from rendering until the named hotspot holds its own correct label — used for
+the Air Cooler hotspot, which shares the CPU hotspot's `cx`/`cy` and only appears once
+`hs-cpu` is correctly filled (see
+[Diagram & Hotspot Positioning](#diagram--hotspot-positioning)).
 
 `Label` shape:
 
@@ -218,18 +247,19 @@ Exports `scenes`, an array of three `Scene` objects. Each object has:
 { id: string, text: string }
 ```
 
-Example snippet (abridged):
+Example snippet (abridged, from the current photo-based Scene 1):
 
 ```js
 {
   id: 'motherboard',
   title: 'Scene 1: Inside the PC',
-  svgComponent: 'MotherboardSVG',
-  viewBoxWidth: 900,
-  viewBoxHeight: 580,
+  image: '/motherboard.png',
+  viewBoxWidth: 517,
+  viewBoxHeight: 512,
   hotspots: [
-    { id: 'hs-cpu', correctLabelId: 'lbl-cpu', cx: 210, cy: 230, hint: 'The main processor' },
-    // ...8 more hotspots
+    { id: 'hs-cpu', correctLabelId: 'lbl-cpu', cx: 268, cy: 178, hint: 'This socket holds the main processor...' },
+    { id: 'hs-cooler', correctLabelId: 'lbl-cooler', cx: 268, cy: 178, hint: 'Now place the cooler on top...', requires: 'hs-cpu' },
+    // ...10 more hotspots
   ],
   labels: [
     { id: 'lbl-cpu', text: 'CPU (Processor)' },
@@ -290,6 +320,66 @@ no separate "bank state" exists.
 
 ---
 
+## Diagram & Hotspot Positioning
+
+`SceneView` renders whichever diagram the scene declares — an SVG component, or an
+`<img>` when `scene.image` is set — and overlays one `HotspotMarker` per hotspot.
+
+### The letterboxing problem
+
+Both the SVG (`preserveAspectRatio="xMidYMid meet"`) and the photo (`object-fit: contain`)
+scale to fill their wrapper while preserving their own aspect ratio. Whenever the
+wrapper's aspect ratio doesn't match the diagram's, that letterboxes the visible content
+inside the wrapper — most visibly for Scene 1's near-square 517×512 photo shown in a wide
+desktop window. A hotspot positioned as a naive percentage of the *wrapper* would then
+drift away from the feature it's meant to sit on, since the wrapper is larger than the
+visible content.
+
+`SceneView` fixes this with a `ResizeObserver` on the outer `.scene-view` container that
+recomputes the diagram's actual rendered content box (offset + size) on every resize:
+
+```js
+const containerRatio = cw / ch;
+const contentRatio = vbW / vbH;
+// height-limited (pillarboxed) vs width-limited (letterboxed):
+const { width, height } = containerRatio > contentRatio
+  ? { height: ch, width: ch * contentRatio }
+  : { width: cw, height: cw / contentRatio };
+```
+
+Hotspot positions are then calculated in pixels against that content box rather than as
+a percentage of the container, keeping markers pinned to the correct feature regardless
+of window shape:
+
+```js
+const toPosition = (cx, cy) => ({
+  left: `${box.left + (cx / vbW) * box.width}px`,
+  top:  `${box.top + (cy / vbH) * box.height}px`,
+});
+```
+
+### Sequenced hotspots (`requires`)
+
+A hotspot with a `requires` field is withheld from rendering until the hotspot it names
+holds its own *correct* label:
+
+```js
+const isHotspotUnlocked = (hotspot) => {
+  if (!hotspot.requires) return true;
+  const prerequisite = scene.hotspots.find(h => h.id === hotspot.requires);
+  return !!prerequisite && scenePlacements[prerequisite.id] === prerequisite.correctLabelId;
+};
+```
+
+Scene 1's Air Cooler hotspot uses this: it shares the CPU hotspot's `cx`/`cy`, so once
+the CPU is correctly placed, the Cooler hotspot appears at the same spot — later in DOM
+order, so it paints on top — modelling "the cooler mounts on top of the CPU" without
+needing a second background image or any change to the scoring logic (each hotspot still
+contributes its own correct/incorrect row in the Results phase, regardless of where it's
+positioned).
+
+---
+
 ## Theming
 
 ### CSS custom properties
@@ -314,7 +404,8 @@ const [theme, setTheme] = useState(() => localStorage.getItem('hl-theme') || 'da
 
 ### SVG filter in light mode
 
-The SVG diagram components use a dark PCB colour scheme. Rather than
+The legacy SVG diagram components (no longer used by any scene — see
+[Project Structure](#project-structure)) used a dark PCB colour scheme. Rather than
 maintaining separate light-mode SVGs, `App.css` applies a CSS filter to the
 SVG wrapper in light mode:
 
@@ -325,7 +416,18 @@ SVG wrapper in light mode:
 ```
 
 This inverts the dark colours to light equivalents and then corrects the hue
-shift introduced by the inversion step.
+shift introduced by the inversion step. Photographic scenes render in a
+separate `.scene-view__img-wrap` class that this rule doesn't target, so photo
+colours stay true in both themes:
+
+```css
+.scene-view__img-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+```
 
 ---
 
@@ -378,9 +480,11 @@ uses of hardware components.
 | CMOS battery                                    | Core components              |
 | GPU — discrete vs integrated                    | Processing components        |
 | Network interface devices (NIC, USB adapter)    | Connectivity                 |
-| Cooling systems (air cooling, AIO liquid)       | Thermal management           |
+| Cooling systems (air cooling, AIO liquid, passive chipset heatsink) | Thermal management |
 | Sensors — temperature, accelerometer, IoT       | Input / Output (IoT context) |
 | Power Supply Unit (PSU)                         | Power components             |
+| System unit / PC case                           | Core components              |
+| SATA and internal/external USB connectors       | Connectivity                 |
 
 ---
 

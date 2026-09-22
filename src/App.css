@@ -527,6 +527,19 @@ body {
   filter: invert(1) hue-rotate(180deg) brightness(0.92) saturate(1.2);
 }
 
+/* Photographic scenes render true-colour in both themes — no invert filter */
+.scene-view__img-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.scene-view__img-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 /* ============================================================
    Hotspot Marker
    ============================================================ */
